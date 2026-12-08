@@ -3,12 +3,15 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Sidebar from "./Sidebar";
 import MessageView from "./MessageView";
 import SettingsDialog from "./SettingsDialog";
+import ConnectHelp from "./ConnectHelp";
 import ModelsDialog, { SuggestedModels, type PullState } from "./ModelsDialog";
 import { usePersistentState } from "@/lib/usePersistentState";
 import { speakableText } from "@/lib/markdown";
 import {
+  DEFAULT_OLLAMA_URL,
   DEFAULT_SYSTEM,
   deleteModel,
+  setOllamaUrl,
   listModels,
   pullModel,
   streamChat,
@@ -49,6 +52,7 @@ export default function ChatApp() {
     temperature: 0.7,
     model: "",
     speak: false,
+    ollamaUrl: DEFAULT_OLLAMA_URL,
   });
   const [models, setModels] = useState<OllamaModel[]>([]);
   const [status, setStatus] = useState<{ ok: boolean | null; text: string }>({ ok: null, text: "Checking Ollama…" });
@@ -77,17 +81,18 @@ export default function ChatApp() {
       setSettings((s) => (list.some((m) => m.name === s.model) ? s : { ...s, model: list[0]?.name ?? "" }));
     } catch {
       setModels([]);
-      setStatus({ ok: false, text: "Ollama not running — start the Ollama app" });
+      setStatus({ ok: false, text: "Can't reach Ollama on this computer" });
     }
   }, [setSettings]);
 
   useEffect(() => {
+    setOllamaUrl(settings.ollamaUrl);
     refreshModels();
     const t = setInterval(() => {
       if (!abortRef.current) refreshModels();
     }, 15000);
     return () => clearInterval(t);
-  }, [refreshModels]);
+  }, [refreshModels, settings.ollamaUrl]);
 
   async function handlePull(name: string) {
     setShowModels(true);
@@ -312,6 +317,18 @@ export default function ChatApp() {
                   </button>
                 ))}
               </div>
+            </div>
+          ) : status.ok === null ? (
+            <div className="empty">
+              <p>Connecting to Ollama…</p>
+            </div>
+          ) : status.ok === false ? (
+            <div className="empty">
+              <h2>Connect to Ollama</h2>
+              <ConnectHelp ollamaUrl={settings.ollamaUrl} />
+              <button className="primary" onClick={refreshModels}>
+                Try again
+              </button>
             </div>
           ) : (
             <div className="empty">

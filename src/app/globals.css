@@ -79,3 +79,8 @@ progress { width: 100%; height: 10px; }
 .models-list > div { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
 
 @media (max-width: 760px) { .app { grid-template-columns: 1fr; } aside { display: none; } }
+
+.connect-help { text-align: left; color: var(--text); font-size: 14px; margin: 12px 0; }
+.connect-help ol { padding-left: 20px; } .connect-help li { margin-bottom: 10px; }
+.connect-help a { color: var(--accent); }
+.connect-help code { background: var(--code); border-radius: 4px; padding: 1px 5px; font-size: 13px; }

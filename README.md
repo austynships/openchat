@@ -14,12 +14,23 @@ npm run dev      # development, with hot reload
 npm run build && npm start   # production
 ```
 
-Set `OLLAMA_URL` if Ollama runs somewhere other than `http://127.0.0.1:11434`.
+## Using the hosted version (e.g. Vercel)
+
+The browser talks to Ollama directly at `http://localhost:11434`. A hosting server can't reach Ollama on your
+computer, but your browser can. Each person who uses the site needs Ollama on their own computer, and Ollama must
+be told to accept requests from the site once:
+
+```
+setx OLLAMA_ORIGINS "https://your-site.vercel.app"
+```
+
+Then quit Ollama from the tray icon and open it again. The app shows these steps, with your site's address
+filled in, whenever it can't connect. You can change the Ollama address in Settings.
 
 ## How it's put together
 
-- `src/app/api/ollama/[...path]/route.ts`: streams requests to Ollama (`tags`, `chat`, `pull`, `delete`, `version` only)
 - `src/components/ChatApp.tsx`: the main chat screen (state, streaming, voice)
 - `src/components/*`: sidebar, messages, settings and models dialogs
-- `src/lib/ollama.ts`: typed client for the proxy; `src/lib/markdown.ts`: safe mini Markdown renderer
+- `src/components/ConnectHelp.tsx`: setup steps shown when Ollama can't be reached
+- `src/lib/ollama.ts`: typed browser client for the Ollama API; `src/lib/markdown.ts`: safe mini Markdown renderer
 - Chats and settings are saved in the browser's localStorage.
